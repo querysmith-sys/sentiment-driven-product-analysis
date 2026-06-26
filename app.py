@@ -1,13 +1,18 @@
 import streamlit as st
 import pickle
 import numpy as np
+from PIL import Image
+from pathlib import Path
 import tensorflow as tf
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 import nltk
 
-# 1. Page Configuration
-st.set_page_config(page_title="Sarcasm Detection Engine", page_icon="🔬", layout="centered")
+BASE_DIR = Path(__file__).resolve().parent
+ICON_PATH = BASE_DIR / "images" / "icon.png"
+
+
+st.set_page_config(page_title="Sarcasm Detection Engine", page_icon=Image.open(ICON_PATH), layout="centered")
 
 # 2. Initialize VADER Lexicon
 try:
@@ -30,8 +35,20 @@ try:
 except Exception as e:
     assets_ready = False
 
+
+col1, col2 = st.columns([1, 11], vertical_alignment="top")
 # 4. Web App UI Layout
-st.title("🔬 Sarcasm Detection Benchmark")
+with col1:
+    # Displays the image icon next to the title
+    st.markdown("<div style='padding-top: 12px;'></div>", unsafe_allow_html=True)
+
+    st.image(Image.open(ICON_PATH), use_container_width=True)
+
+with col2:
+    # Displays the title text
+    st.title("Sarcasm Detection Benchmark")
+
+# Subheader goes below both elements
 st.subheader("VADER Lexicon vs. Custom Bidirectional LSTM")
 
 st.markdown("""

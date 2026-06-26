@@ -5,7 +5,6 @@ from tensorflow.keras.preprocessing.sequence import pad_sequences
 from nltk.sentiment.vader import SentimentIntensityAnalyzer
 import nltk
 
-# Ensure VADER lexicon is downloaded
 try:
     sia = SentimentIntensityAnalyzer()
 except:
@@ -18,8 +17,6 @@ model = tf.keras.models.load_model('sarcasm_lstm_model.keras')
 with open('tokenizer.pickle', 'rb') as handle:
     tokenizer = pickle.load(handle)
 
-# 2. Define the Evaluation Dataset (Sarcastic Reviews)
-# 1 = Sarcastic (True sentiment is Negative), 0 = Literal/Normal
 test_reviews = [
     {"text": "The phone battery lasts a whole 10 minutes, absolutely brilliant.", "label": 1},
     {"text": "It crashed three times during my first use. Truly a masterpiece of engineering.", "label": 1},
@@ -31,9 +28,8 @@ test_reviews = [
     {"text": "The headphones snap in half if you look at them wrong. Simply fantastic.", "label": 1}
 ]
 
-# 3. Helper function to get LSTM prediction
 def get_lstm_prediction(text):
-    # Preprocess the text exactly like training
+    
     sequence = tokenizer.texts_to_sequences([text])
     padded = pad_sequences(sequence, maxlen=32, padding='post', truncating='post')
     
@@ -43,7 +39,6 @@ def get_lstm_prediction(text):
     # If model thinks it's sarcastic (prob > 0.5), the intended sentiment is NEGATIVE
     return "NEGATIVE (Sarcasm)" if prob > 0.5 else "POSITIVE/NEUTRAL"
 
-# 4. Helper function to get VADER prediction
 def get_vader_prediction(text):
     score = sia.polarity_scores(text)
     # VADER compound score > 0.05 means positive
@@ -59,7 +54,6 @@ for item in test_reviews:
     vader_pred = get_vader_prediction(text)
     lstm_pred = get_lstm_prediction(text)
     
-    # Shorten text clip just for neat console printing
     display_text = text[:42] + "..." if len(text) > 42 else text
     print(f"{display_text:<45} | {vader_pred:<12} | {lstm_pred:<18}")
 
