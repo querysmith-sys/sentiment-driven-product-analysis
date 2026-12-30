@@ -17,7 +17,7 @@ The title-only conversion contains:
 - 248 test records
 - 436 sarcastic and 804 regular records
 
-Synthetic article metadata is not used. The source title is used as the `headline` field.
+The source title is used as the `headline` field.
 
 ## Reproduce the dataset
 
