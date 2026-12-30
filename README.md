@@ -126,7 +126,9 @@ The result visualizations are stored in `images/`:
 - The corpus is crowd-derived and may contain dated or noisy labels.
 - The test set is small and has 164 literal and 84 sarcastic records.
 - The LSTM result is a single seeded run; repeated seeds or cross-validation are needed before strong claims.
-- Confirm source license and redistribution terms before public redistribution.
+- **License status:** the source repository has no visible `LICENSE` file and does not state an explicit reuse or redistribution license. Its `ReadMe` describes the data as available for sarcasm/irony analysis experiments. Public availability is not the same as a legal redistribution license; confirm written permission from the corpus author or a legal adviser before redistributing the raw or converted dataset or using it commercially.
+
+The MIT license in this repository applies only to this project's original code and documentation. It does not grant rights to Filatova's Amazon Sarcasm Corpus or its third-party review text.
 
 ## Project files
 

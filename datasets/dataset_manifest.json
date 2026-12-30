@@ -26,6 +26,6 @@
   "limitations": [
     "Crowd-derived corpus labels may contain annotation noise.",
     "Title mode tests short review titles rather than full review bodies.",
-    "License/status should be confirmed before external redistribution."
+    "No explicit LICENSE file or reuse/redistribution license is visible in the source repository. The source ReadMe permits the corpus to be used for sarcasm and irony analysis experiments, but redistribution and commercial-use rights remain unclear."
   ]
 }
