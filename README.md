@@ -1,5 +1,16 @@
 # Sentiment-Driven Product Analysis: Sarcasm Detection Benchmark
 
+## Dataset
+
+This repository uses Filatova's Amazon product-review sarcasm corpus:
+
+```bash
+venv/bin/python build_sarcasm_dataset.py /path/to/SarcasmAmazonReviewsCorpus --field title --test 0.2 --seed 42
+venv/bin/python validate_dataset.py
+```
+
+The cleaned dataset retains only `headline` and `is_sarcastic`. Paired ironic/regular reviews are assigned to the same split to reduce leakage. The source title is used when `--field title` is selected.
+
 This project provides an interactive benchmarking system that evaluates and compares two distinct sentiment analysis approaches: **VADER (Lexicon/Rule-Based)** and a **Custom Bidirectional LSTM (Sequential Deep Learning)**. It specifically showcases how deep learning resolves a massive core limitation of traditional lexicon analyzers: **semantic inversion (sarcasm)** in product reviews.
 
 ---
