@@ -24,8 +24,8 @@ except:
 # 3. Load Your Trained LSTM Model and Tokenizer
 @st.cache_resource
 def load_assets():
-    model = tf.keras.models.load_model('sarcasm_lstm_model.keras')
-    with open('tokenizer.pickle', 'rb') as handle:
+    model = tf.keras.models.load_model(BASE_DIR / 'sarcasm_lstm_model.keras')
+    with open(BASE_DIR / 'tokenizer.pickle', 'rb') as handle:
         tokenizer = pickle.load(handle)
     return model, tokenizer
 
@@ -62,7 +62,7 @@ if not assets_ready:
 # 5. User Review Input Area
 user_review = st.text_area(
     "Enter a product review to run live sentiment analysis:", 
-    placeholder="Type something sarcastic here... (e.g., The laptop gets so hot it can fry an egg, amazing feature.)"
+    placeholder="Try an Amazon-style review title, e.g. Release the NoDoz!"
 )
 
 # 6. Analysis Pipeline Execution
@@ -89,23 +89,22 @@ if st.button("Analyze Sentiment", type="primary") and assets_ready and user_revi
         st.metric(label="VADER Dictionary Prediction", value=vader_pred)
         st.caption(f"VADER Compound Score: {vader_scores['compound']*100:.4f}%")
         if vader_pred == "POSITIVE":
-            st.warning("❌ VADER was tricked by surface-level positive text!")
+            st.info("VADER classified the text by its overall lexicon score.")
         else:
-            st.success("✅ VADER analyzed this correctly.")
+            st.info("VADER classified the text by its overall lexicon score.")
 
     with col2:
         st.metric(label="Custom LSTM Neural Net Prediction", value=lstm_pred)
         st.caption(f"Sarcasm Probability Index: {sarcasm_probability*100:.4f}%")
         if sarcasm_probability > 0.5:
-            st.success("✅ LSTM successfully tracked the contextual memory shift!")
+            st.info("The LSTM assigned a sarcasm probability above 0.5.")
         else:
-            st.info("LSTM read this literally.")
+            st.info("The LSTM assigned a sarcasm probability at or below 0.5.")
             
     # Educational block explaining the core mechanics to your professors
     st.markdown("### 📊 Architectural Analysis")
     if vader_pred == "POSITIVE" and sarcasm_probability > 0.5:
         st.info(
-            f"**Why VADER failed:** VADER parsed words like 'brilliant' or 'amazing' and mathematically aggregated positive values. "
-            f"\n\n**Why LSTM succeeded:** The Bidirectional LSTM architecture read the phrase left-to-right and right-to-left. "
-            f"Its context gates associated the structural failure noun phrase with the positive modifier, flag-dropping a sarcasm inversion state."
+            "**Observed difference:** VADER produced a positive polarity result while the LSTM probability exceeded 0.5. "
+            "This is a live model disagreement, not a guarantee that either result is correct."
         )
