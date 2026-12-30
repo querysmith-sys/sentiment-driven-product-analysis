@@ -3,9 +3,18 @@ import numpy as np
 import tensorflow as tf
 from tensorflow.keras.preprocessing.text import Tokenizer
 from tensorflow.keras.preprocessing.sequence import pad_sequences
-from sklearn.model_selection import train_test_split
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Embedding, Bidirectional, LSTM, Dense, Dropout
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, confusion_matrix
+import matplotlib.pyplot as plt
+import os
+import random
+
+SEED = 42
+os.environ["PYTHONHASHSEED"] = str(SEED)
+random.seed(SEED)
+np.random.seed(SEED)
+tf.keras.utils.set_random_seed(SEED)
 
 """
 This script trains a Bidirectional LSTM model to detect sarcasm in product reviews.
@@ -28,19 +37,13 @@ def parse_data(file_path):
     for line in open(file_path, 'r'):
         yield json.loads(line)
 
-data = list(parse_data('./datasets/Ecommerce_Sarcasm_Headlines_Dataset.json'))
+train_data = list(parse_data('./datasets/train.jsonl'))
+test_data = list(parse_data('./datasets/test.jsonl'))
 
-sentences = [item['headline'] for item in data]
-labels = [item['is_sarcastic'] for item in data]
-
-
-# Convert labels to a numpy array
-labels = np.array(labels)
-
-# 2. split 80-20 rule
-train_sentences, test_sentences, train_labels, test_labels = train_test_split(
-    sentences, labels, test_size=0.2, random_state=42
-)
+train_sentences = [item['headline'] for item in train_data]
+train_labels = np.array([item['is_sarcastic'] for item in train_data])
+test_sentences = [item['headline'] for item in test_data]
+test_labels = np.array([item['is_sarcastic'] for item in test_data])
 
 # 3. Parameters for Text Processing
 vocab_size = 10000      # Keep the top 10,000 most frequent words
@@ -63,7 +66,7 @@ test_padded = pad_sequences(test_sequences, maxlen=max_length, padding=padding_t
 
 print(f"Data loaded successfully!")
 print(f"Training shapes: {train_padded.shape}")
-print(f"Testing shapes: {test_padded.shape}")
+print(f"Test shapes: {test_padded.shape}")
 
 
 
@@ -95,19 +98,30 @@ model.compile(
 )
 
 model.summary() 
-
+# print(model.summary())
 # 3. Train the Model 
-num_epochs = 3
+num_epochs = 10
 print("\nStarting Training...")
 
 history = model.fit(
     train_padded, 
     train_labels, 
     epochs=num_epochs, 
-    validation_data=(test_padded, test_labels),
     verbose=1
 )
 
+
+# Plot Accuracy
+plt.figure(figsize=(6, 4))
+plt.plot(history.history['accuracy'], label='Training Accuracy')
+plt.title('Model Training Accuracy')
+plt.xlabel('Epochs')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.tight_layout()
+plt.savefig('accuracy_plot.png')
+print("Graph saved successfully as 'accuracy_plot.png'!")
+plt.close() 
 
 model.save('sarcasm_lstm_model.keras')
 
@@ -116,3 +130,19 @@ with open('tokenizer.pickle', 'wb') as handle:
     pickle.dump(tokenizer, handle, protocol=pickle.HIGHEST_PROTOCOL)
 
 print("\nModel and Tokenizer saved successfully as 'sarcasm_lstm_model.keras' and 'tokenizer.pickle'!")
+
+test_probabilities = model.predict(test_padded, verbose=0).ravel()
+test_predictions = (test_probabilities >= 0.5).astype(int)
+test_metrics = {
+    "accuracy": float(accuracy_score(test_labels, test_predictions)),
+    "precision": float(precision_score(test_labels, test_predictions, zero_division=0)),
+    "recall": float(recall_score(test_labels, test_predictions, zero_division=0)),
+    "f1": float(f1_score(test_labels, test_predictions, zero_division=0)),
+    "roc_auc": float(roc_auc_score(test_labels, test_probabilities)),
+    "confusion_matrix": confusion_matrix(test_labels, test_predictions).tolist(),
+}
+with open("test_metrics.json", "w", encoding="utf-8") as handle:
+    json.dump(test_metrics, handle, indent=2)
+print("\nTest metrics:")
+print(json.dumps(test_metrics, indent=2))
+

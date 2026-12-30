@@ -1,0 +1,31 @@
+{
+  "name": "Filatova Amazon Sarcasm Corpus",
+  "task": "binary sarcasm detection in Amazon product reviews",
+  "source": "https://github.com/ef2020/SarcasmAmazonReviewsCorpus.git",
+  "field": "title",
+  "seed": 42,
+  "source_records": 1240,
+  "cleaned_records": 1240,
+  "removed_empty_or_duplicates": 14,
+  "train_records": 992,
+  "test_records": 248,
+  "train_sarcastic": 352,
+  "test_sarcastic": 84,
+  "paired_records": 330,
+  "group_split": "Paired ironic/regular reviews share a group and remain in the same split",
+  "features_used": [
+    "headline"
+  ],
+  "excluded_features": [
+    "product",
+    "stars",
+    "author",
+    "date",
+    "article_link"
+  ],
+  "limitations": [
+    "Crowd-derived corpus labels may contain annotation noise.",
+    "Title mode tests short review titles rather than full review bodies.",
+    "License/status should be confirmed before external redistribution."
+  ]
+}

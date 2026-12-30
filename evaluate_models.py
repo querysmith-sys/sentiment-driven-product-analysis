@@ -1,4 +1,5 @@
 import pickle
+import json
 import numpy as np
 import tensorflow as tf
 from tensorflow.keras.preprocessing.sequence import pad_sequences
@@ -17,16 +18,16 @@ model = tf.keras.models.load_model('sarcasm_lstm_model.keras')
 with open('tokenizer.pickle', 'rb') as handle:
     tokenizer = pickle.load(handle)
 
-test_reviews = [
-    {"text": "The phone battery lasts a whole 10 minutes, absolutely brilliant.", "label": 1},
-    {"text": "It crashed three times during my first use. Truly a masterpiece of engineering.", "label": 1},
-    {"text": "The customer service team was so helpful, they hung up on me twice!", "label": 1},
-    {"text": "Waited two weeks for shipping just to get a broken item. Wonderful experience.", "label": 1},
-    {"text": "The laptop gets so hot it can fry an egg, amazing feature.", "label": 1},
-    {"text": "I love how the software updates completely delete all my files. Spectacular.", "label": 1},
-    {"text": "The shirt shrunk to doll-size after one wash. Outstanding quality.", "label": 1},
-    {"text": "The headphones snap in half if you look at them wrong. Simply fantastic.", "label": 1}
-]
+with open('datasets/test.jsonl', 'r', encoding='utf-8') as handle:
+    test_rows = [json.loads(line) for line in handle]
+
+test_reviews = []
+for label in (1, 0):
+    test_reviews.extend([
+        {"text": row["headline"], "label": row["is_sarcastic"]}
+        for row in test_rows
+        if row["is_sarcastic"] == label
+    ][:4])
 
 def get_lstm_prediction(text):
     
@@ -46,7 +47,7 @@ def get_vader_prediction(text):
 
 # 5. Run the Side-by-Side Comparison Matrix
 print("\n" + "="*80)
-print(f"{'REVIEW TEXT':<45} | {'VADER':<12} | {'YOUR LSTM':<18}")
+print(f"{'REVIEW TEXT':<45} | {'VADER':<12} | {'LSTM':<18}")
 print("="*80)
 
 for item in test_reviews:
